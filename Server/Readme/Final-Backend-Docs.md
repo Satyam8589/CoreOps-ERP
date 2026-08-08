@@ -2,21 +2,15 @@
 
 ### Enterprise Employee, Finance & Business Management Platform
 
-<div align="center">
-
 **A centralized ERP-style platform for managing employees, HR operations, payroll, finance, transactions, approvals, and company operations.**
 
-<br/>
 
-![Next.js](https://img.shields.io/badge/Frontend-Next.js-black?logo=next.js)
-![Express.js](https://img.shields.io/badge/Backend-Express.js-black?logo=express)
-![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql)
-![Firebase](https://img.shields.io/badge/Auth-Firebase-FFCA28?logo=firebase\&logoColor=black)
-![REST API](https://img.shields.io/badge/API-REST-009688)
-![RBAC](https://img.shields.io/badge/Security-RBAC-red)
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 
-</div>
+
+
+
+
+
 
 ---
 
@@ -30,11 +24,11 @@ The system is designed around a simple principle:
 
 This creates a clean separation between:
 
-* **Employee** → Uses employee self-service features
-* **HR** → Manages employees, attendance, leave, and salaries
-* **Finance & Management** → Reviews and approves financial operations
-* **Admin** → Manages the application and users
-* **Super Admin** → Has complete system-level control
+- **Employee** → Uses employee self-service features
+- **HR** → Manages employees, attendance, leave, and salaries
+- **Finance & Management** → Reviews and approves financial operations
+- **Admin** → Manages the application and users
+- **Super Admin** → Has complete system-level control
 
 ---
 
@@ -42,28 +36,28 @@ This creates a clean separation between:
 
 CoreOps-ERP aims to provide a centralized platform for:
 
-* 👤 Employee Management
-* 🏢 Department Management
-* 🧑‍💼 HR Management
-* 💰 Salary Management
-* 💵 Payroll Processing
-* 📅 Attendance Management
-* 📝 Leave Management
-* 💳 Transaction Management
-* 💸 Expense Claims
-* 🏪 Vendor Management
-* ✅ Approval Workflows
-* 📊 Business & Financial Dashboards
-* 🔔 Notifications
-* 📄 Reports & Documents
-* 🔍 Audit Logging
-* 🔐 Role-Based Access Control
+- 👤 Employee Management
+- 🏢 Department Management
+- 🧑‍💼 HR Management
+- 💰 Salary Management
+- 💵 Payroll Processing
+- 📅 Attendance Management
+- 📝 Leave Management
+- 💳 Transaction Management
+- 💸 Expense Claims
+- 🏪 Vendor Management
+- ✅ Approval Workflows
+- 📊 Business & Financial Dashboards
+- 🔔 Notifications
+- 📄 Reports & Documents
+- 🔍 Audit Logging
+- 🔐 Role-Based Access Control
 
 ---
 
 # 🏗️ System Architecture
 
-```text
+```
                          ┌──────────────────────┐
                          │      Next.js         │
                          │      Frontend        │
@@ -114,6 +108,7 @@ CoreOps-ERP aims to provide a centralized platform for:
                          │     PostgreSQL       │
                          │       Database       │
                          └──────────────────────┘
+
 ```
 
 ---
@@ -124,49 +119,89 @@ CoreOps-ERP separates **Employee**, **Department**, and **Role**.
 
 ### Employee
 
-Represents the person working in the company.
+Represents the person working in the company. **Everyone working in the company is an employee**, regardless of their role.
 
 ### Department
 
 Represents where the employee works.
 
+Departments are **dynamic and unlimited**. Admin can create as many departments as the company needs; the system does not restrict the company to a predefined number of departments.
+
+Examples include Engineering, Human Resources, Finance, Marketing, Sales, Operations, IT, Legal, Support, or any custom department.
+
 ### Role
 
 Defines what the employee can do inside the application.
 
+Roles are independent from departments. An employee can belong to any department while having a role such as `EMPLOYEE`, `HR`, `FINANCE_MANAGEMENT`, `ADMIN`, or `SUPER_ADMIN`.
+
 ```text
-                         EMPLOYEE
-                             │
-              ┌──────────────┴──────────────┐
-              │                             │
-          Department                       Role
-              │                             │
-       ┌──────┼──────┐             ┌────────┼────────┐
-       │      │      │             │        │        │
-   Engineering HR   Finance      Employee   HR   Finance &
-   Marketing   Sales Operations             Management
-                                         │
-                                      Admin
-                                         │
-                                   Super Admin
+                              COMPANY
+                                 │
+                                 ▼
+                    ┌─────────────────────┐
+                    │      EMPLOYEE       │
+                    │  Everyone working   │
+                    │  in the company is  │
+                    │     an employee     │
+                    └──────────┬──────────┘
+                               │
+                 ┌─────────────┴─────────────┐
+                 │                           │
+                 ▼                           ▼
+          ┌──────────────┐            ┌──────────────┐
+          │  DEPARTMENT  │            │     ROLE     │
+          └──────┬───────┘            └──────┬───────┘
+                 │                           │
+       Admin can create                       │
+       unlimited departments                  │
+                 │                    ┌────────┼──────────────────┐
+        ┌────────┼────────┬──────┐    │        │                  │
+        ▼        ▼        ▼      ▼    ▼        ▼                  ▼
+   Engineering   HR     Finance Sales Employee  HR       FINANCE_MANAGEMENT
+   Marketing   Operations  IT   Legal            │
+   Support     and any custom                    ▼
+   department                                 ADMIN
+                                                  │
+                                                  ▼
+                                            SUPER_ADMIN
 ```
+
+### Core Concept
+
+```text
+EMPLOYEE
+   │
+   ├── belongs to → DEPARTMENT
+   │
+   └── has        → ROLE
+```
+
+- **Employee** = the person working in the company.
+- **Department** = where the employee works.
+- **Role** = what the employee is allowed to do in the application.
+- **Admin** = can create and manage any number of departments.
+- **Roles and departments are independent**. An employee can belong to any department while having any permitted role.
+
 
 This means an HR Manager is still an employee:
 
-```text
+```
 Name: Priya Sharma
 Department: Human Resources
 Designation: HR Manager
 Role: HR
+
 ```
 
 A Finance Manager is also an employee:
 
-```text
+```
 Name: Amit Kumar
 Department: Finance
 Designation: Finance Manager
 Role: FINANCE_MANAGEMENT
+
 ```
 
 ---
@@ -181,20 +216,20 @@ The standard employee self-service role.
 
 ### Access
 
-* My Profile
-* My Attendance
-* My Leave
-* My Salary
-* My Payslips
-* My Expense Claims
-* Notifications
+- My Profile
+- My Attendance
+- My Leave
+- My Salary
+- My Payslips
+- My Expense Claims
+- Notifications
 
 ### Restrictions
 
-* Cannot manage other employees
-* Cannot change salary
-* Cannot approve financial transactions
-* Cannot access company-wide financial information
+- Cannot manage other employees
+- Cannot change salary
+- Cannot approve financial transactions
+- Cannot access company-wide financial information
 
 ---
 
@@ -204,15 +239,15 @@ HR receives all normal employee functionality plus HR management capabilities.
 
 ### Responsibilities
 
-* Create employees
-* Update employee information
-* Manage departments
-* Manage attendance
-* Manage leave
-* Set employee salaries
-* Maintain salary history
-* View payroll information
-* Generate HR reports
+- Create employees
+- Update employee information
+- Manage departments
+- Manage attendance
+- Manage leave
+- Set employee salaries
+- Maintain salary history
+- View payroll information
+- Generate HR reports
 
 ### Important Rule
 
@@ -222,13 +257,14 @@ HR can set the salary of an employee from **any department**.
 
 Example:
 
-```text
+```
 HR
  │
  ├── Engineering Employee → ₹60,000
  ├── Finance Employee     → ₹75,000
  ├── Marketing Employee   → ₹45,000
  └── Sales Employee       → ₹50,000
+
 ```
 
 ---
@@ -241,15 +277,15 @@ This role is responsible for **financial review, verification, and approval**.
 
 ### Responsibilities
 
-* View company revenue
-* View expenses
-* View transactions
-* Review payroll
-* Approve payroll
-* Approve expense claims
-* Approve vendor payments
-* Verify financial transactions
-* Generate financial reports
+- View company revenue
+- View expenses
+- View transactions
+- Review payroll
+- Approve payroll
+- Approve expense claims
+- Approve vendor payments
+- Verify financial transactions
+- Generate financial reports
 
 ### Important Rule
 
@@ -257,7 +293,7 @@ This role is responsible for **financial review, verification, and approval**.
 
 The responsibility is separated:
 
-```text
+```
 HR
  │
  └── Sets Employee Salary
@@ -272,6 +308,7 @@ Finance & Management
           │
           ▼
        Payment
+
 ```
 
 ---
@@ -282,14 +319,18 @@ Admin manages the application itself.
 
 ### Responsibilities
 
-* User management
-* Role management
-* Department management
-* System configuration
-* Access management
-* Reports
-* Audit logs
-* Application administration
+- User management
+- Role management
+- Department management
+- Create unlimited departments
+- Update department details
+- Activate/deactivate departments
+- Assign employees to departments
+- System configuration
+- Access management
+- Reports
+- Audit logs
+- Application administration
 
 Admin is also an employee and retains the normal employee dashboard.
 
@@ -301,42 +342,42 @@ Super Admin has the highest level of system access.
 
 ### Responsibilities
 
-* Everything Admin can do
-* Manage Admin accounts
-* Manage roles
-* Manage permissions
-* System-level configuration
-* Complete audit access
-* Security configuration
+- Everything Admin can do
+- Manage Admin accounts
+- Manage roles
+- Manage permissions
+- System-level configuration
+- Complete audit access
+- Security configuration
 
 ---
 
 # 📊 Permission Matrix
 
-| Feature               | Employee |     HR     | Finance & Management |  Admin  | Super Admin |
-| --------------------- | :------: | :--------: | :------------------: | :-----: | :---------: |
-| Own Profile           |     ✅    |      ✅     |           ✅          |    ✅    |      ✅      |
-| Own Attendance        |     ✅    |      ✅     |           ✅          |    ✅    |      ✅      |
-| Own Leave             |     ✅    |      ✅     |           ✅          |    ✅    |      ✅      |
-| Own Salary            |    👁️   |     👁️    |          👁️         |   👁️   |     👁️     |
-| Own Payslip           |     ✅    |      ✅     |           ✅          |    ✅    |      ✅      |
-| Own Expenses          |     ✅    |      ✅     |           ✅          |    ✅    |      ✅      |
-| View Employees        |     ❌    |      ✅     |          👁️         |    ✅    |      ✅      |
-| Create Employee       |     ❌    |      ✅     |           ❌          |    ✅    |      ✅      |
-| Edit Employee         |     ❌    |      ✅     |           ❌          |    ✅    |      ✅      |
-| Set Employee Salary   |     ❌    |    **✅**   |           ❌          | Limited |    **✅**    |
-| Salary History        |    Own   |     All    |          All         |   All   |     All     |
-| Attendance Management |    Own   |   **All**  |           ❌          |   All   |     All     |
-| Leave Management      |    Own   |   **All**  |           ❌          |   All   |     All     |
-| Transactions          |     ❌    |      ❌     |         **✅**        |    ✅    |      ✅      |
-| Payroll Calculation   |     ❌    | **Manage** |        Review        |  Manage |     Full    |
-| Payroll Approval      |     ❌    |      ❌     |         **✅**        |    ✅    |      ✅      |
-| Expense Approval      |     ❌    |      ❌     |         **✅**        |    ✅    |      ✅      |
-| Vendor Payments       |     ❌    |      ❌     |         **✅**        |    ✅    |      ✅      |
-| Financial Reports     |     ❌    |      ❌     |         **✅**        |    ✅    |      ✅      |
-| User Management       |     ❌    |      ❌     |           ❌          |  **✅**  |    **✅**    |
-| Role Management       |     ❌    |      ❌     |           ❌          | Limited |   **Full**  |
-| Audit Logs            |     ❌    |   Limited  |        Limited       |    ✅    |   **Full**  |
+| FeatureEmployeeHRFinance & ManagementAdminSuper Admin |     |            |         |         |          |
+| ----------------------------------------------------- | --- | ---------- | ------- | ------- | -------- |
+| Own Profile                                           | ✅   | ✅          | ✅       | ✅       | ✅        |
+| Own Attendance                                        | ✅   | ✅          | ✅       | ✅       | ✅        |
+| Own Leave                                             | ✅   | ✅          | ✅       | ✅       | ✅        |
+| Own Salary                                            | 👁️ | 👁️        | 👁️     | 👁️     | 👁️      |
+| Own Payslip                                           | ✅   | ✅          | ✅       | ✅       | ✅        |
+| Own Expenses                                          | ✅   | ✅          | ✅       | ✅       | ✅        |
+| View Employees                                        | ❌   | ✅          | 👁️     | ✅       | ✅        |
+| Create Employee                                       | ❌   | ✅          | ❌       | ✅       | ✅        |
+| Edit Employee                                         | ❌   | ✅          | ❌       | ✅       | ✅        |
+| Set Employee Salary                                   | ❌   | **✅**      | ❌       | Limited | **✅**    |
+| Salary History                                        | Own | All        | All     | All     | All      |
+| Attendance Management                                 | Own | **All**    | ❌       | All     | All      |
+| Leave Management                                      | Own | **All**    | ❌       | All     | All      |
+| Transactions                                          | ❌   | ❌          | **✅**   | ✅       | ✅        |
+| Payroll Calculation                                   | ❌   | **Manage** | Review  | Manage  | Full     |
+| Payroll Approval                                      | ❌   | ❌          | **✅**   | ✅       | ✅        |
+| Expense Approval                                      | ❌   | ❌          | **✅**   | ✅       | ✅        |
+| Vendor Payments                                       | ❌   | ❌          | **✅**   | ✅       | ✅        |
+| Financial Reports                                     | ❌   | ❌          | **✅**   | ✅       | ✅        |
+| User Management                                       | ❌   | ❌          | ❌       | **✅**   | **✅**    |
+| Role Management                                       | ❌   | ❌          | ❌       | Limited | **Full** |
+| Audit Logs                                            | ❌   | Limited    | Limited | ✅       | **Full** |
 
 ---
 
@@ -346,7 +387,7 @@ Salary management is intentionally separated from financial approval.
 
 ## Step 1 — HR Sets Salary
 
-```text
+```
 HR
  │
  ▼
@@ -359,16 +400,18 @@ Salary Configuration
  ├── HRA
  ├── Allowances
  └── Other Components
+
 ```
 
 Example:
 
-```text
+```
 Basic Salary       ₹50,000
 HRA                ₹10,000
 Other Allowance     ₹5,000
 ──────────────────────────
 Gross Salary       ₹65,000
+
 ```
 
 ---
@@ -377,7 +420,7 @@ Gross Salary       ₹65,000
 
 At the end of the payroll period:
 
-```text
+```
 Basic Salary
      +
 Allowances
@@ -393,13 +436,14 @@ PF
 Other Deductions
      =
 Net Salary
+
 ```
 
 ---
 
 ## Step 3 — Finance & Management Reviews
 
-```text
+```
 Payroll Generated
        │
        ▼
@@ -411,13 +455,14 @@ APPROVE   REJECT
    │
    ▼
 Payment
+
 ```
 
 ---
 
 ## Step 4 — Employee Receives Payslip
 
-```text
+```
 Payment Completed
        │
        ▼
@@ -425,6 +470,7 @@ Payslip Generated
        │
        ▼
 Employee Dashboard
+
 ```
 
 ---
@@ -433,7 +479,7 @@ Employee Dashboard
 
 ### Incoming Payment
 
-```text
+```
 Client
   │
   ▼
@@ -450,11 +496,12 @@ Transaction Completed
   │
   ▼
 Revenue Dashboard
+
 ```
 
 ### Company Expense
 
-```text
+```
 Expense Created
       │
       ▼
@@ -469,6 +516,7 @@ Approve   Reject
  │
  ▼
 Transaction Completed
+
 ```
 
 ---
@@ -477,7 +525,7 @@ Transaction Completed
 
 An employee can submit a reimbursement request.
 
-```text
+```
 Employee
    │
    ▼
@@ -501,13 +549,14 @@ Reimbursement
  │
  ▼
 Employee
+
 ```
 
 ---
 
 # 🏪 Vendor Payment Workflow
 
-```text
+```
 Vendor
    │
    ▼
@@ -528,13 +577,14 @@ Approve  Reject
  │
  ▼
 Payment
+
 ```
 
 ---
 
 # 📅 Attendance Workflow
 
-```text
+```
 Employee
    │
    ├── Check In
@@ -551,6 +601,7 @@ Employee
           │
           ▼
         Payroll
+
 ```
 
 HR can view and manage attendance records for all employees.
@@ -559,7 +610,7 @@ HR can view and manage attendance records for all employees.
 
 # 📝 Leave Workflow
 
-```text
+```
 Employee
    │
    ▼
@@ -577,6 +628,7 @@ Approve  Reject
  │
  ▼
 Leave Balance Updated
+
 ```
 
 ---
@@ -585,7 +637,7 @@ Leave Balance Updated
 
 The final database contains **17 tables**.
 
-```text
+```
 01. users
 02. roles
 03. departments
@@ -603,13 +655,14 @@ The final database contains **17 tables**.
 15. audit_logs
 16. notifications
 17. documents
+
 ```
 
 ---
 
 # 🔗 Database Relationships
 
-```text
+```
                          ┌──────────────┐
                          │    USERS     │
                          └──────┬───────┘
@@ -661,13 +714,14 @@ USERS
  ├──────────► AUDIT_LOGS
  ├──────────► NOTIFICATIONS
  └──────────► DOCUMENTS
+
 ```
 
 ---
 
 # 📁 Backend Structure
 
-```text
+```
 server/
 │
 ├── app.js
@@ -772,6 +826,7 @@ server/
 └── tests/
     ├── unit/
     └── integration/
+
 ```
 
 ---
@@ -780,7 +835,7 @@ server/
 
 Every request follows a predictable path:
 
-```text
+```
 Next.js
    │
    ▼
@@ -806,6 +861,7 @@ Model
    │
    ▼
 PostgreSQL
+
 ```
 
 ### Responsibilities
@@ -840,70 +896,70 @@ PostgreSQL
 
 ## 👥 Employee Management
 
-* Employee CRUD
-* Employee profiles
-* Department assignment
-* Designation
-* Employment status
-* Employee search
-* Employee history
+- Employee CRUD
+- Employee profiles
+- Department assignment
+- Designation
+- Employment status
+- Employee search
+- Employee history
 
 ---
 
 ## 💰 Salary Management
 
-* HR salary configuration
-* Salary history
-* Salary revisions
-* Allowances
-* Deductions
-* Effective salary dates
+- HR salary configuration
+- Salary history
+- Salary revisions
+- Allowances
+- Deductions
+- Effective salary dates
 
 ---
 
 ## 💵 Payroll
 
-* Monthly payroll
-* Salary calculation
-* Overtime
-* Bonus
-* Tax
-* PF
-* Deductions
-* Payroll approval
-* Salary payment status
-* Payslip generation
+- Monthly payroll
+- Salary calculation
+- Overtime
+- Bonus
+- Tax
+- PF
+- Deductions
+- Payroll approval
+- Salary payment status
+- Payslip generation
 
 ---
 
 ## 💳 Transactions
 
-* Income
-* Expenses
-* Transaction verification
-* Transaction approval
-* Revenue tracking
-* Financial history
+- Income
+- Expenses
+- Transaction verification
+- Transaction approval
+- Revenue tracking
+- Financial history
 
 ---
 
 ## 🏪 Vendor Management
 
-* Vendor registration
-* Vendor details
-* Invoices
-* Vendor payments
-* Payment history
+- Vendor registration
+- Vendor details
+- Invoices
+- Vendor payments
+- Payment history
 
 ---
 
 ## 💸 Expense Management
 
-* Employee expense claims
-* Receipt uploads
-* Approval/rejection
-* Reimbursement
-* Expense reports
+- Employee expense claims
+- Receipt uploads
+- Approval/rejection
+- Reimbursement
+- Expense reports
 
 ---
 
@@ -911,29 +967,31 @@ PostgreSQL
 
 ### Employee Dashboard
 
-```text
+```
 Attendance
 Leave
 Salary
 Payslips
 Expenses
 Profile
+
 ```
 
 ### HR Dashboard
 
-```text
+```
 Employees
 Attendance
 Leave
 Salary
 Payroll
 HR Reports
+
 ```
 
 ### Finance & Management Dashboard
 
-```text
+```
 Revenue
 Transactions
 Expenses
@@ -941,17 +999,20 @@ Payroll
 Approvals
 Vendor Payments
 Financial Reports
+
 ```
 
 ### Admin Dashboard
 
-```text
+```
 Users
 Roles
 Departments
+Create / Manage Departments
 System Settings
 Reports
 Audit Logs
+
 ```
 
 ---
@@ -962,7 +1023,7 @@ CoreOps-ERP maintains an audit trail for important operations.
 
 Examples:
 
-```text
+```
 Employee Created
 Salary Updated
 Leave Approved
@@ -972,11 +1033,12 @@ Transaction Approved
 Expense Reimbursed
 Vendor Payment Approved
 User Role Changed
+
 ```
 
 Audit records can contain:
 
-```text
+```
 User
 Action
 Entity
@@ -985,6 +1047,7 @@ Old Value
 New Value
 IP Address
 Timestamp
+
 ```
 
 This is particularly important for financial and payroll operations.
@@ -993,7 +1056,7 @@ This is particularly important for financial and payroll operations.
 
 # 🛠️ Technology Stack
 
-| Layer             | Technology              |
+| LayerTechnology   |                         |
 | ----------------- | ----------------------- |
 | Frontend          | Next.js                 |
 | UI                | Tailwind CSS            |
@@ -1014,103 +1077,103 @@ This is particularly important for financial and payroll operations.
 
 ## Phase 1 — Foundation
 
-* [ ] Project setup
-* [ ] Express configuration
-* [ ] PostgreSQL setup
-* [ ] Firebase configuration
-* [ ] Environment configuration
-* [ ] Error handling
-* [ ] Logging
+-  Project setup
+-  Express configuration
+-  PostgreSQL setup
+-  Firebase configuration
+-  Environment configuration
+-  Error handling
+-  Logging
 
 ## Phase 2 — Database
 
-* [ ] Users
-* [ ] Roles
-* [ ] Departments
-* [ ] Employees
-* [ ] Salary history
-* [ ] Attendance
-* [ ] Leave
-* [ ] Payroll
-* [ ] Transactions
-* [ ] Vendors
-* [ ] Expenses
-* [ ] Approvals
-* [ ] Audit logs
-* [ ] Notifications
-* [ ] Documents
+-  Users
+-  Roles
+-  Departments (admin can create unlimited departments)
+-  Employees
+-  Salary history
+-  Attendance
+-  Leave
+-  Payroll
+-  Transactions
+-  Vendors
+-  Expenses
+-  Approvals
+-  Audit logs
+-  Notifications
+-  Documents
 
 ## Phase 3 — Authentication & RBAC
 
-* [ ] Firebase authentication
-* [ ] Token verification
-* [ ] Role middleware
-* [ ] Permission checks
-* [ ] Ownership checks
+-  Firebase authentication
+-  Token verification
+-  Role middleware
+-  Permission checks
+-  Ownership checks
 
 ## Phase 4 — Employee Module
 
-* [ ] Employee CRUD
-* [ ] Profiles
-* [ ] Departments
-* [ ] Designations
-* [ ] Employee status
+-  Employee CRUD
+-  Profiles
+-  Departments
+-  Designations
+-  Employee status
 
 ## Phase 5 — HR
 
-* [ ] Attendance
-* [ ] Leave
-* [ ] Leave balances
-* [ ] Salary management
-* [ ] Salary history
+-  Attendance
+-  Leave
+-  Leave balances
+-  Salary management
+-  Salary history
 
 ## Phase 6 — Payroll
 
-* [ ] Salary calculation
-* [ ] Deductions
-* [ ] Bonuses
-* [ ] Overtime
-* [ ] Payroll generation
-* [ ] Payslips
+-  Salary calculation
+-  Deductions
+-  Bonuses
+-  Overtime
+-  Payroll generation
+-  Payslips
 
 ## Phase 7 — Finance & Management
 
-* [ ] Transactions
-* [ ] Revenue
-* [ ] Expenses
-* [ ] Payroll approval
-* [ ] Expense approval
-* [ ] Vendor payments
-* [ ] Financial reports
+-  Transactions
+-  Revenue
+-  Expenses
+-  Payroll approval
+-  Expense approval
+-  Vendor payments
+-  Financial reports
 
 ## Phase 8 — Administration
 
-* [ ] User management
-* [ ] Role management
-* [ ] Department management
-* [ ] System settings
-* [ ] Audit logs
+-  User management
+-  Role management
+-  Department management
+-  System settings
+-  Audit logs
 
 ## Phase 9 — Frontend
 
-* [ ] Authentication
-* [ ] Employee dashboard
-* [ ] HR dashboard
-* [ ] Finance dashboard
-* [ ] Admin dashboard
-* [ ] Role-based navigation
-* [ ] Responsive UI
+-  Authentication
+-  Employee dashboard
+-  HR dashboard
+-  Finance dashboard
+-  Admin dashboard
+-  Role-based navigation
+-  Responsive UI
 
 ## Phase 10 — Testing & Deployment
 
-* [ ] Unit tests
-* [ ] Integration tests
-* [ ] API testing
-* [ ] Security testing
-* [ ] Production configuration
-* [ ] Backend deployment
-* [ ] Frontend deployment
-* [ ] Database deployment
+-  Unit tests
+-  Integration tests
+-  API testing
+-  Security testing
+-  Production configuration
+-  Backend deployment
+-  Frontend deployment
+-  Database deployment
 
 ---
 
@@ -1118,17 +1181,17 @@ This is particularly important for financial and payroll operations.
 
 Potential future modules include:
 
-* 🤖 AI-powered financial insights
-* 📦 Inventory Management
-* 📋 Project Management
-* 🏢 Asset Management
-* 🤝 CRM
-* 📅 Company Calendar
-* 💬 Internal Chat
-* 🔔 Real-time Notifications
-* 📱 Mobile Application
-* 🏭 Multi-branch Support
-* 🌍 Multi-company Support
+- 🤖 AI-powered financial insights
+- 📦 Inventory Management
+- 📋 Project Management
+- 🏢 Asset Management
+- 🤝 CRM
+- 📅 Company Calendar
+- 💬 Internal Chat
+- 🔔 Real-time Notifications
+- 📱 Mobile Application
+- 🏭 Multi-branch Support
+- 🌍 Multi-company Support
 
 ---
 
@@ -1136,17 +1199,17 @@ Potential future modules include:
 
 The application should follow these principles:
 
-* Never trust client-side permissions
-* Verify Firebase tokens on the backend
-* Enforce RBAC on API endpoints
-* Validate every request
-* Never expose sensitive employee data unnecessarily
-* Hash/protect sensitive information appropriately
-* Maintain audit logs for financial operations
-* Use environment variables for secrets
-* Apply rate limiting
-* Use HTTPS in production
-* Restrict database access
+- Never trust client-side permissions
+- Verify Firebase tokens on the backend
+- Enforce RBAC on API endpoints
+- Validate every request
+- Never expose sensitive employee data unnecessarily
+- Hash/protect sensitive information appropriately
+- Maintain audit logs for financial operations
+- Use environment variables for secrets
+- Apply rate limiting
+- Use HTTPS in production
+- Restrict database access
 
 ---
 
@@ -1158,33 +1221,47 @@ HR, Finance, Admin, and Super Admin users are still employees.
 
 Their role simply grants additional permissions.
 
-### Rule 2 — HR Controls Salary
+### Rule 2 — Admin Controls Departments
+
+Admin can create and manage **any number of departments** required by the company.
+
+Departments are not fixed in the system. Admin can:
+
+- Create new departments
+- Update department information
+- Activate/deactivate departments
+- Assign employees to departments
+- Manage departments as the company grows
+
+Examples include Engineering, HR, Finance, Marketing, Sales, Operations, IT, Legal, Support, or any custom department.
+
+### Rule 3 — HR Controls Salary
 
 HR can set and update the salary of employees from **any department**.
 
-### Rule 3 — Finance & Management Approves Money
+### Rule 4 — Finance & Management Approves Money
 
 Finance & Management can review and approve:
 
-* Payroll
-* Expenses
-* Transactions
-* Vendor payments
+- Payroll
+- Expenses
+- Transactions
+- Vendor payments
 
 But cannot change employee salary.
 
-### Rule 4 — Employee Sees Their Own Information
+### Rule 5 — Employee Sees Their Own Information
 
 Every employee can access their own:
 
-* Profile
-* Attendance
-* Leave
-* Salary
-* Payslips
-* Expense claims
+- Profile
+- Attendance
+- Leave
+- Salary
+- Payslips
+- Expense claims
 
-### Rule 5 — Permissions Are Enforced on Backend
+### Rule 6 — Permissions Are Enforced on Backend
 
 Frontend hiding a button is **not security**.
 
@@ -1196,7 +1273,7 @@ Every sensitive operation must be checked by the Express.js RBAC middleware.
 
 Recommended documentation:
 
-```text
+```
 README.md
 TODO.md
 API.md
@@ -1205,6 +1282,7 @@ RBAC.md
 ARCHITECTURE.md
 DEPLOYMENT.md
 CONTRIBUTING.md
+
 ```
 
 ---
@@ -1230,12 +1308,8 @@ This project is licensed under the **MIT License**.
 
 ---
 
-<div align="center">
-
 ## CoreOps-ERP
 
 **One Platform. One Workforce. One Source of Truth.**
 
 Built with ❤️ using **Next.js + Express.js + PostgreSQL**
-
-</div>
