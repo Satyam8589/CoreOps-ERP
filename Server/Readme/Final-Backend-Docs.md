@@ -151,10 +151,10 @@ Roles are independent from departments. An employee can belong to any department
                  ▼                           ▼
           ┌──────────────┐            ┌──────────────┐
           │  DEPARTMENT  │            │     ROLE     │
-          └──────┬───────┘            └──────┬───────┘
-                 │                           │
-       Admin can create                       │
-       unlimited departments                  │
+          └──────┬───────┘            └────────┬─────┘
+                 │                             │
+       Admin can create                        │
+       unlimited departments                   │
                  │                    ┌────────┼──────────────────┐
         ┌────────┼────────┬──────┐    │        │                  │
         ▼        ▼        ▼      ▼    ▼        ▼                  ▼
@@ -732,8 +732,13 @@ server/
 │
 ├── config/
 │   ├── firebaseAdmin.js
-│   ├── db.js
+│   ├── prisma.js
 │   └── constants.js
+
+├── prisma/
+│   ├── schema.prisma
+│   ├── seed.js
+│   └── migrations/
 │
 ├── routes/
 │   ├── index.js
@@ -775,25 +780,6 @@ server/
 │   ├── notification.service.js
 │   ├── report.service.js
 │   └── audit.service.js
-│
-├── models/
-│   ├── user.model.js
-│   ├── role.model.js
-│   ├── department.model.js
-│   ├── employee.model.js
-│   ├── salaryHistory.model.js
-│   ├── attendance.model.js
-│   ├── leaveRequest.model.js
-│   ├── leaveBalance.model.js
-│   ├── payroll.model.js
-│   ├── transaction.model.js
-│   ├── vendor.model.js
-│   ├── vendorPayment.model.js
-│   ├── expenseClaim.model.js
-│   ├── approval.model.js
-│   ├── auditLog.model.js
-│   ├── notification.model.js
-│   └── document.model.js
 │
 ├── middleware/
 │   ├── firebaseAuth.js
@@ -857,10 +843,10 @@ Controller
 Service
    │
    ▼
-Model
+Prisma Client
    │
    ▼
-PostgreSQL
+Neon PostgreSQL
 
 ```
 
@@ -882,13 +868,13 @@ PostgreSQL
 
 > Contain business logic.
 
-**Models**
+**Prisma Client**
 
-> Communicate with the database.
+> Provides type-safe database queries and communicates with Neon PostgreSQL.
 
-**Database**
+**Neon PostgreSQL**
 
-> Persist application data.
+> Persists CoreOps-ERP data.
 
 ---
 
@@ -1061,15 +1047,115 @@ This is particularly important for financial and payroll operations.
 | Frontend          | Next.js                 |
 | UI                | Tailwind CSS            |
 | Backend           | Node.js + Express.js    |
-| Database          | PostgreSQL              |
+| Database          | Neon PostgreSQL         |
 | Authentication    | Firebase Authentication |
 | Authorization     | Custom RBAC             |
 | API               | REST                    |
 | File Upload       | Multer                  |
 | Validation        | Zod / Joi               |
-| ORM / Query Layer | Prisma / Knex           |
+| ORM / Query Layer | Prisma                  |
 | Testing           | Jest / Supertest        |
 | Reports           | PDF / Excel             |
+
+---
+
+# 🗄️ Database & Prisma Architecture
+
+CoreOps-ERP uses **Prisma ORM with Neon PostgreSQL**.
+
+All database models, relationships, constraints, enums, and indexes are defined in:
+
+```text
+prisma/
+├── schema.prisma
+├── seed.js
+└── migrations/
+```
+
+The `schema.prisma` file contains the complete database schema for:
+
+- Users
+- Roles
+- Departments
+- Employees
+- Salary history
+- Attendance
+- Leave requests
+- Leave balances
+- Payroll
+- Transactions
+- Vendors
+- Vendor payments
+- Expense claims
+- Approvals
+- Audit logs
+- Notifications
+- Documents
+
+### Database Flow
+
+```text
+Express Service
+      │
+      ▼
+Prisma Client
+      │
+      ▼
+Neon PostgreSQL
+```
+
+### Prisma Client
+
+The Prisma client is initialized in:
+
+```text
+config/
+└── prisma.js
+```
+
+Example:
+
+```js
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+export default prisma;
+```
+
+### Environment Variables
+
+```env
+DATABASE_URL="your-neon-pooled-connection-string"
+DIRECT_URL="your-neon-direct-connection-string"
+```
+
+Keep database connection strings on the backend and never expose them to the Next.js frontend.
+
+### Prisma Commands
+
+```bash
+npx prisma format
+npx prisma generate
+npx prisma migrate dev --name init_coreops_erp
+npx prisma migrate deploy
+npx prisma studio
+```
+
+### Database Indexing
+
+Indexes are defined in `schema.prisma` according to CoreOps-ERP query patterns, including:
+
+- Employees by department and status
+- Attendance by employee and date
+- Pending leave requests
+- Monthly payroll
+- Financial transactions
+- Pending approvals
+- Notifications
+- Audit history
+
+Indexes should be added intentionally because they improve read performance while adding storage and write overhead.
 
 ---
 
@@ -1079,7 +1165,10 @@ This is particularly important for financial and payroll operations.
 
 -  Project setup
 -  Express configuration
--  PostgreSQL setup
+-  Neon PostgreSQL setup
+-  Prisma setup
+-  Prisma schema
+-  Database indexing
 -  Firebase configuration
 -  Environment configuration
 -  Error handling
@@ -1102,6 +1191,10 @@ This is particularly important for financial and payroll operations.
 -  Audit logs
 -  Notifications
 -  Documents
+-  Prisma migrations
+-  Database seed data
+-  Database indexes
+-  Prisma Client generation
 
 ## Phase 3 — Authentication & RBAC
 
@@ -1210,6 +1303,8 @@ The application should follow these principles:
 - Apply rate limiting
 - Use HTTPS in production
 - Restrict database access
+- Keep Neon credentials in environment variables
+- Never expose Prisma/database credentials to the frontend
 
 ---
 
@@ -1312,4 +1407,4 @@ This project is licensed under the **MIT License**.
 
 **One Platform. One Workforce. One Source of Truth.**
 
-Built with ❤️ using **Next.js + Express.js + PostgreSQL**
+Built with ❤️ using **Next.js + Express.js + Prisma + Neon PostgreSQL**
