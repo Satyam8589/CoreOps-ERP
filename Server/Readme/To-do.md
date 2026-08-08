@@ -16,7 +16,7 @@
 - [ ] Install Dependencies
 - [ ] Configure ESLint & Prettier
 - [ ] Configure Folder Structure
-- [ ] Setup PostgreSQL Database
+- [ ] Setup PostgreSQL Database (NeonDB)
 - [ ] Configure Database Connection
 - [ ] Configure Firebase Admin SDK
 - [ ] Setup Logger
