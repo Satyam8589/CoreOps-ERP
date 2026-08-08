@@ -1,0 +1,841 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum RoleName {
+  EMPLOYEE
+  HR
+  FINANCE_MANAGEMENT
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERN
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE
+  TERMINATED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  HALF_DAY
+  LEAVE
+  HOLIDAY
+}
+
+enum LeaveType {
+  CASUAL
+  SICK
+  EARNED
+  UNPAID
+  MATERNITY
+  PATERNITY
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum PayrollStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  PROCESSING
+  PAID
+  FAILED
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum TransactionStatus {
+  PENDING
+  VERIFIED
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CASH
+  CARD
+  UPI
+  CHEQUE
+  OTHER
+}
+
+enum VendorStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
+
+enum VendorPaymentStatus {
+  PENDING
+  APPROVED
+  PAID
+  FAILED
+}
+
+enum ExpenseClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REIMBURSED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ApprovalEntityType {
+  PAYROLL
+  TRANSACTION
+  EXPENSE_CLAIM
+  VENDOR_PAYMENT
+  LEAVE_REQUEST
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  APPROVAL
+  PAYROLL
+  LEAVE
+  EXPENSE
+  TRANSACTION
+  SYSTEM
+}
+
+// ============================================================
+// USER
+// ============================================================
+
+model User {
+  id String @id @default(uuid()) @db.Uuid
+
+  firebaseUid String @unique @map("firebase_uid") @db.VarChar(255)
+
+  email String @unique @db.VarChar(255)
+
+  status UserStatus @default(ACTIVE)
+
+  lastLoginAt DateTime? @map("last_login_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  employee Employee?
+
+  createdTransactions Transaction[] @relation("TransactionCreatedBy")
+
+  verifiedTransactions Transaction[] @relation("TransactionVerifiedBy")
+
+  approvedTransactions Transaction[] @relation("TransactionApprovedBy")
+
+  createdSalaryHistory SalaryHistory[] @relation("SalaryCreatedBy")
+
+  reviewedLeaves LeaveRequest[] @relation("LeaveReviewedBy")
+
+  approvalsRequested Approval[] @relation("ApprovalRequestedBy")
+
+  approvalsHandled Approval[] @relation("ApprovalHandledBy")
+
+  approvedVendorPayments VendorPayment[] @relation("VendorPaymentApprovedBy")
+
+  paidVendorPayments VendorPayment[] @relation("VendorPaymentPaidBy")
+
+  reviewedExpenseClaims ExpenseClaim[] @relation("ExpenseReviewedBy")
+
+  auditLogs AuditLog[]
+
+  notifications Notification[]
+
+  documents Document[]
+
+  attendanceCorrections Attendance[] @relation("AttendanceCorrectedBy")
+
+  @@index([status])
+  @@map("users")
+}
+
+// ============================================================
+// ROLE
+// ============================================================
+
+model Role {
+  id String @id @default(uuid()) @db.Uuid
+
+  name RoleName @unique
+
+  description String? @db.Text
+
+  employees Employee[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("roles")
+}
+
+// ============================================================
+// DEPARTMENT
+// ============================================================
+
+model Department {
+  id String @id @default(uuid()) @db.Uuid
+
+  name String @unique @db.VarChar(100)
+
+  description String? @db.Text
+
+  status Boolean @default(true)
+
+  employees Employee[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([name])
+  @@map("departments")
+}
+
+// ============================================================
+// EMPLOYEE
+// ============================================================
+
+model Employee {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @unique @map("user_id") @db.Uuid
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  employeeCode String @unique @map("employee_code") @db.VarChar(50)
+
+  firstName String @map("first_name") @db.VarChar(100)
+
+  lastName String? @map("last_name") @db.VarChar(100)
+
+  phone String? @db.VarChar(30)
+
+  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+
+  departmentId String @map("department_id") @db.Uuid
+
+  department Department @relation(fields: [departmentId], references: [id])
+
+  roleId String @map("role_id") @db.Uuid
+
+  role Role @relation(fields: [roleId], references: [id])
+
+  designation String? @db.VarChar(100)
+
+  joiningDate DateTime @map("joining_date") @db.Date
+
+  employmentType EmploymentType @default(FULL_TIME) @map("employment_type")
+
+  status EmployeeStatus @default(ACTIVE)
+
+  address String? @db.Text
+
+  bankAccountNumber String? @map("bank_account_number") @db.VarChar(100)
+
+  bankName String? @map("bank_name") @db.VarChar(150)
+
+  ifscCode String? @map("ifsc_code") @db.VarChar(20)
+
+  panNumber String? @map("pan_number") @db.VarChar(20)
+
+  salaryHistory SalaryHistory[]
+
+  attendance Attendance[]
+
+  leaveRequests LeaveRequest[]
+
+  leaveBalances LeaveBalance[]
+
+  payrolls Payroll[]
+
+  expenseClaims ExpenseClaim[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([departmentId])
+  @@index([roleId])
+  @@index([status])
+  @@index([departmentId, status])
+  @@index([joiningDate])
+  @@map("employees")
+}
+
+// ============================================================
+// SALARY HISTORY
+// ============================================================
+
+model SalaryHistory {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @map("employee_id") @db.Uuid
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  basicSalary Decimal @map("basic_salary") @db.Decimal(12, 2)
+
+  hra Decimal @default(0) @db.Decimal(12, 2)
+
+  allowances Decimal @default(0) @db.Decimal(12, 2)
+
+  deductions Decimal @default(0) @db.Decimal(12, 2)
+
+  effectiveFrom DateTime @map("effective_from") @db.Date
+
+  effectiveTo DateTime? @map("effective_to") @db.Date
+
+  reason String? @db.Text
+
+  createdById String @map("created_by") @db.Uuid
+
+  createdBy User @relation("SalaryCreatedBy", fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([employeeId, effectiveFrom])
+  @@index([employeeId, effectiveTo])
+  @@index([createdById])
+  @@map("salary_history")
+}
+
+// ============================================================
+// ATTENDANCE
+// ============================================================
+
+model Attendance {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @map("employee_id") @db.Uuid
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  attendanceDate DateTime @map("attendance_date") @db.Date
+
+  checkIn DateTime? @map("check_in")
+
+  checkOut DateTime? @map("check_out")
+
+  workingHours Decimal @default(0) @map("working_hours") @db.Decimal(5, 2)
+
+  overtimeHours Decimal @default(0) @map("overtime_hours") @db.Decimal(5, 2)
+
+  status AttendanceStatus @default(PRESENT)
+
+  isManualCorrection Boolean @default(false) @map("is_manual_correction")
+
+  correctedById String? @map("corrected_by") @db.Uuid
+
+  correctedBy User? @relation("AttendanceCorrectedBy", fields: [correctedById], references: [id])
+
+  correctionReason String? @map("correction_reason") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([employeeId, attendanceDate])
+  @@index([employeeId, attendanceDate])
+  @@index([employeeId, status])
+  @@index([attendanceDate, status])
+  @@map("attendance")
+}
+
+// ============================================================
+// LEAVE REQUEST
+// ============================================================
+
+model LeaveRequest {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @map("employee_id") @db.Uuid
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  leaveType LeaveType @map("leave_type")
+
+  startDate DateTime @map("start_date") @db.Date
+
+  endDate DateTime @map("end_date") @db.Date
+
+  totalDays Decimal @map("total_days") @db.Decimal(5, 2)
+
+  reason String? @db.Text
+
+  status LeaveStatus @default(PENDING)
+
+  reviewedById String? @map("reviewed_by") @db.Uuid
+
+  reviewedBy User? @relation("LeaveReviewedBy", fields: [reviewedById], references: [id])
+
+  reviewedAt DateTime? @map("reviewed_at")
+
+  rejectionReason String? @map("rejection_reason") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([employeeId, status])
+  @@index([status, startDate])
+  @@index([startDate, endDate])
+  @@index([reviewedById])
+  @@map("leave_requests")
+}
+
+// ============================================================
+// LEAVE BALANCE
+// ============================================================
+
+model LeaveBalance {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @map("employee_id") @db.Uuid
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  leaveType LeaveType
+
+  year Int
+
+  allocatedDays Decimal @default(0) @map("allocated_days") @db.Decimal(5, 2)
+
+  usedDays Decimal @default(0) @map("used_days") @db.Decimal(5, 2)
+
+  remainingDays Decimal @default(0) @map("remaining_days") @db.Decimal(5, 2)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([employeeId, leaveType, year])
+  @@index([employeeId, year])
+  @@map("leave_balances")
+}
+
+// ============================================================
+// PAYROLL
+// ============================================================
+
+model Payroll {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @map("employee_id") @db.Uuid
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  payrollMonth Int @map("payroll_month")
+
+  payrollYear Int @map("payroll_year")
+
+  basicSalary Decimal @map("basic_salary") @db.Decimal(12, 2)
+
+  allowances Decimal @default(0) @db.Decimal(12, 2)
+
+  overtimeAmount Decimal @default(0) @map("overtime_amount") @db.Decimal(12, 2)
+
+  bonus Decimal @default(0) @db.Decimal(12, 2)
+
+  grossSalary Decimal @map("gross_salary") @db.Decimal(12, 2)
+
+  tax Decimal @default(0) @db.Decimal(12, 2)
+
+  providentFund Decimal @default(0) @map("provident_fund") @db.Decimal(12, 2)
+
+  professionalTax Decimal @default(0) @map("professional_tax") @db.Decimal(12, 2)
+
+  otherDeductions Decimal @default(0) @map("other_deductions") @db.Decimal(12, 2)
+
+  totalDeductions Decimal @default(0) @map("total_deductions") @db.Decimal(12, 2)
+
+  netSalary Decimal @map("net_salary") @db.Decimal(12, 2)
+
+  status PayrollStatus @default(DRAFT)
+
+  paymentReference String? @map("payment_reference") @db.VarChar(255)
+
+  paidAt DateTime? @map("paid_at")
+
+  payslipUrl String? @map("payslip_url") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([employeeId, payrollMonth, payrollYear])
+  @@index([employeeId, payrollYear, payrollMonth])
+  @@index([payrollYear, payrollMonth, status])
+  @@index([status])
+  @@map("payroll")
+}
+
+// ============================================================
+// TRANSACTION
+// ============================================================
+
+model Transaction {
+  id String @id @default(uuid()) @db.Uuid
+
+  transactionNumber String @unique @map("transaction_number") @db.VarChar(100)
+
+  transactionType TransactionType @map("transaction_type")
+
+  category String @db.VarChar(100)
+
+  description String? @db.Text
+
+  amount Decimal @db.Decimal(14, 2)
+
+  transactionDate DateTime @map("transaction_date") @db.Date
+
+  referenceNumber String? @map("reference_number") @db.VarChar(255)
+
+  paymentMethod PaymentMethod? @map("payment_method")
+
+  status TransactionStatus @default(PENDING)
+
+  createdById String @map("created_by") @db.Uuid
+
+  createdBy User @relation("TransactionCreatedBy", fields: [createdById], references: [id])
+
+  verifiedById String? @map("verified_by") @db.Uuid
+
+  verifiedBy User? @relation("TransactionVerifiedBy", fields: [verifiedById], references: [id])
+
+  verifiedAt DateTime? @map("verified_at")
+
+  approvedById String? @map("approved_by") @db.Uuid
+
+  approvedBy User? @relation("TransactionApprovedBy", fields: [approvedById], references: [id])
+
+  approvedAt DateTime?
+
+  rejectionReason String? @map("rejection_reason") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([transactionDate])
+  @@index([transactionType, transactionDate])
+  @@index([status, transactionDate])
+  @@index([category, transactionDate])
+  @@index([createdById, transactionDate])
+  @@index([approvedById])
+  @@index([verifiedById])
+  @@map("transactions")
+}
+
+// ============================================================
+// VENDOR
+// ============================================================
+
+model Vendor {
+  id String @id @default(uuid()) @db.Uuid
+
+  vendorCode String @unique @map("vendor_code") @db.VarChar(50)
+
+  name String @db.VarChar(200)
+
+  contactPerson String? @map("contact_person") @db.VarChar(150)
+
+  email String? @db.VarChar(255)
+
+  phone String? @db.VarChar(30)
+
+  address String? @db.Text
+
+  taxNumber String? @map("tax_number") @db.VarChar(50)
+
+  bankAccountNumber String? @map("bank_account_number") @db.VarChar(100)
+
+  bankName String? @map("bank_name") @db.VarChar(150)
+
+  ifscCode String? @map("ifsc_code") @db.VarChar(20)
+
+  status VendorStatus @default(ACTIVE)
+
+  payments VendorPayment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([name])
+  @@index([status])
+  @@index([email])
+  @@map("vendors")
+}
+
+// ============================================================
+// VENDOR PAYMENT
+// ============================================================
+
+model VendorPayment {
+  id String @id @default(uuid()) @db.Uuid
+
+  vendorId String @map("vendor_id") @db.Uuid
+
+  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  paymentReference String @unique @map("payment_reference") @db.VarChar(100)
+
+  invoiceNumber String? @map("invoice_number") @db.VarChar(100)
+
+  amount Decimal @db.Decimal(14, 2)
+
+  paymentDate DateTime @map("payment_date") @db.Date
+
+  paymentMethod PaymentMethod? @map("payment_method")
+
+  status VendorPaymentStatus @default(PENDING)
+
+  approvedById String? @map("approved_by") @db.Uuid
+
+  approvedBy User? @relation("VendorPaymentApprovedBy", fields: [approvedById], references: [id])
+
+  paidById String? @map("paid_by") @db.Uuid
+
+  paidBy User? @relation("VendorPaymentPaidBy", fields: [paidById], references: [id])
+
+  paidAt DateTime? @map("paid_at")
+
+  notes String? @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([vendorId, paymentDate])
+  @@index([status, paymentDate])
+  @@index([approvedById])
+  @@index([paidById])
+  @@map("vendor_payments")
+}
+
+// ============================================================
+// EXPENSE CLAIM
+// ============================================================
+
+model ExpenseClaim {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @map("employee_id") @db.Uuid
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  claimNumber String @unique @map("claim_number") @db.VarChar(100)
+
+  category String @db.VarChar(100)
+
+  amount Decimal @db.Decimal(12, 2)
+
+  expenseDate DateTime @map("expense_date") @db.Date
+
+  description String? @db.Text
+
+  receiptUrl String? @map("receipt_url") @db.Text
+
+  status ExpenseClaimStatus @default(PENDING)
+
+  reviewedById String? @map("reviewed_by") @db.Uuid
+
+  reviewedBy User? @relation("ExpenseReviewedBy", fields: [reviewedById], references: [id])
+
+  reviewedAt DateTime? @map("reviewed_at")
+
+  rejectionReason String? @map("rejection_reason") @db.Text
+
+  reimbursementReference String? @map("reimbursement_reference") @db.VarChar(255)
+
+  reimbursedAt DateTime? @map("reimbursed_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([employeeId, status])
+  @@index([status, expenseDate])
+  @@index([category, expenseDate])
+  @@index([reviewedById])
+  @@map("expense_claims")
+}
+
+// ============================================================
+// APPROVAL
+// ============================================================
+
+model Approval {
+  id String @id @default(uuid()) @db.Uuid
+
+  entityType ApprovalEntityType @map("entity_type")
+
+  entityId String @map("entity_id") @db.Uuid
+
+  requestedById String @map("requested_by") @db.Uuid
+
+  requestedBy User @relation("ApprovalRequestedBy", fields: [requestedById], references: [id])
+
+  approverId String? @map("approver_id") @db.Uuid
+
+  approver User? @relation("ApprovalHandledBy", fields: [approverId], references: [id])
+
+  approvalLevel Int @default(1) @map("approval_level")
+
+  status ApprovalStatus @default(PENDING)
+
+  comments String? @db.Text
+
+  approvedAt DateTime? @map("approved_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([entityType, entityId])
+  @@index([status, approvalLevel])
+  @@index([approverId, status])
+  @@index([requestedById])
+  @@map("approvals")
+}
+
+// ============================================================
+// AUDIT LOG
+// ============================================================
+
+model AuditLog {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String? @map("user_id") @db.Uuid
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  action String @db.VarChar(100)
+
+  entityType String @map("entity_type") @db.VarChar(100)
+
+  entityId String? @map("entity_id") @db.Uuid
+
+  oldValues Json? @map("old_values")
+
+  newValues Json? @map("new_values")
+
+  ipAddress String? @map("ip_address") @db.VarChar(45)
+
+  userAgent String? @map("user_agent") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+  @@index([action, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ============================================================
+// NOTIFICATION
+// ============================================================
+
+model Notification {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type NotificationType
+
+  title String @db.VarChar(255)
+
+  message String @db.Text
+
+  entityType String? @map("entity_type") @db.VarChar(50)
+
+  entityId String? @map("entity_id") @db.Uuid
+
+  isRead Boolean @default(false) @map("is_read")
+
+  readAt DateTime? @map("read_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, isRead, createdAt])
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+  @@map("notifications")
+}
+
+// ============================================================
+// DOCUMENT
+// ============================================================
+
+model Document {
+  id String @id @default(uuid()) @db.Uuid
+
+  uploadedById String @map("uploaded_by") @db.Uuid
+
+  uploadedBy User @relation(fields: [uploadedById], references: [id])
+
+  entityType String? @map("entity_type") @db.VarChar(50)
+
+  entityId String? @map("entity_id") @db.Uuid
+
+  fileName String @map("file_name") @db.VarChar(255)
+
+  fileUrl String @map("file_url") @db.Text
+
+  fileType String? @map("file_type") @db.VarChar(100)
+
+  fileSize BigInt? @map("file_size")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([uploadedById, createdAt])
+  @@map("documents")
+}
