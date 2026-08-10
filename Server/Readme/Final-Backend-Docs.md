@@ -743,7 +743,8 @@ server/
 ├── modules/
 │   ├── auth/
 │   │   ├── auth.controller.js
-│   │   └── auth.routes.js
+│   │   ├── auth.routes.js
+│   │   └── auth.service.js
 │   ├── employee/
 │   │   ├── employee.controller.js
 │   │   ├── employee.routes.js
