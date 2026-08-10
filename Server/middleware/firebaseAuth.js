@@ -1,4 +1,4 @@
-import admin from '../config/firebaseAdmin.js';
+import adminAuth from '../config/firebaseAdmin.js';
 import ApiError from '../utils/apiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 
@@ -14,8 +14,7 @@ export const verifyFirebaseToken = asyncHandler(async (req, res, next) => {
     }
 
     try {
-        const decodedToken = await admin.auth().verifyIdToken(idToken);
-        // decodedToken contains standard claims and custom claims like 'role'
+        const decodedToken = await adminAuth.verifyIdToken(idToken);
         req.user = {
             uid: decodedToken.uid,
             email: decodedToken.email,

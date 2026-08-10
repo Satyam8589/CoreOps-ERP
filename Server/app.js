@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
+import routes from "./routes/index.js";
 
 const app = express();
 
@@ -23,12 +24,16 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 // Health check
-app.get("/api/health", (req, res) => {
+app.get("/health", (req, res) => {
     res.status(200).json({
         success: true,
         message: "CoreOps-ERP API is running",
     });
 });
+
+// API Routes
+app.use("/api", routes);
+
 
 // 404
 app.use((req, res) => {
