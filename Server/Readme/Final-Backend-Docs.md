@@ -740,46 +740,63 @@ server/
 │   ├── seed.js
 │   └── migrations/
 │
+├── modules/
+│   ├── auth/
+│   │   ├── auth.controller.js
+│   │   └── auth.routes.js
+│   ├── employee/
+│   │   ├── employee.controller.js
+│   │   ├── employee.routes.js
+│   │   ├── employee.service.js
+│   │   └── employee.validator.js
+│   ├── attendance/
+│   │   ├── attendance.controller.js
+│   │   ├── attendance.routes.js
+│   │   └── attendance.service.js
+│   ├── leave/
+│   │   ├── leave.controller.js
+│   │   ├── leave.routes.js
+│   │   ├── leave.service.js
+│   │   └── leave.validator.js
+│   ├── payroll/
+│   │   ├── payroll.controller.js
+│   │   ├── payroll.routes.js
+│   │   ├── payroll.service.js
+│   │   ├── salary.validator.js
+│   │   └── payroll.validator.js
+│   ├── transaction/
+│   │   ├── transaction.controller.js
+│   │   ├── transaction.routes.js
+│   │   ├── transaction.service.js
+│   │   └── transaction.validator.js
+│   ├── vendor/
+│   │   ├── vendor.controller.js
+│   │   ├── vendor.routes.js
+│   │   └── vendor.service.js
+│   ├── expense/
+│   │   ├── expense.controller.js
+│   │   ├── expense.routes.js
+│   │   ├── expense.service.js
+│   │   └── expense.validator.js
+│   ├── approval/
+│   │   ├── approval.controller.js
+│   │   ├── approval.routes.js
+│   │   └── approval.service.js
+│   ├── dashboard/
+│   │   ├── dashboard.controller.js
+│   │   ├── dashboard.routes.js
+│   │   └── dashboard.service.js
+│   ├── audit/
+│   │   ├── audit.controller.js
+│   │   ├── audit.routes.js
+│   │   └── audit.service.js
+│   ├── notification/
+│   │   └── notification.service.js
+│   └── report/
+│       └── report.service.js
+│
 ├── routes/
-│   ├── index.js
-│   ├── auth.routes.js
-│   ├── employee.routes.js
-│   ├── attendance.routes.js
-│   ├── leave.routes.js
-│   ├── payroll.routes.js
-│   ├── transaction.routes.js
-│   ├── vendor.routes.js
-│   ├── expense.routes.js
-│   ├── approval.routes.js
-│   ├── dashboard.routes.js
-│   └── audit.routes.js
-│
-├── controllers/
-│   ├── auth.controller.js
-│   ├── employee.controller.js
-│   ├── attendance.controller.js
-│   ├── leave.controller.js
-│   ├── payroll.controller.js
-│   ├── transaction.controller.js
-│   ├── vendor.controller.js
-│   ├── expense.controller.js
-│   ├── approval.controller.js
-│   ├── dashboard.controller.js
-│   └── audit.controller.js
-│
-├── services/
-│   ├── employee.service.js
-│   ├── attendance.service.js
-│   ├── leave.service.js
-│   ├── payroll.service.js
-│   ├── transaction.service.js
-│   ├── vendor.service.js
-│   ├── expense.service.js
-│   ├── approval.service.js
-│   ├── dashboard.service.js
-│   ├── notification.service.js
-│   ├── report.service.js
-│   └── audit.service.js
+│   └── index.js
 │
 ├── middleware/
 │   ├── firebaseAuth.js
@@ -789,14 +806,6 @@ server/
 │   ├── notFound.js
 │   ├── rateLimiter.js
 │   └── upload.js
-│
-├── validators/
-│   ├── employee.validator.js
-│   ├── salary.validator.js
-│   ├── leave.validator.js
-│   ├── payroll.validator.js
-│   ├── transaction.validator.js
-│   └── expense.validator.js
 │
 ├── migrations/
 │
